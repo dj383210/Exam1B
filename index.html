@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Révision Examen Médical</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a4d2e;
+            --secondary: #4f772d;
+            --accent: #90be6d;
+            --light: #f8f9fa;
+            --dark: #132a13;
+            --correct: #2d6a4f;
+            --incorrect: #c1121f;
+            --warning: #f77f00;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #132a13 0%, #1a4d2e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(79, 119, 45, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(144, 190, 109, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.8rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .score {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(79, 119, 45, 0.3);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .question-card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            border-left: 6px solid var(--secondary);
+            animation: slideUp 0.5s ease-out;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 119, 45, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            flex: 1;
+            box-shadow: 0 6px 20px rgba(79, 119, 45, 0.3);
+        }
+
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 119, 45, 0.4);
+        }
+
+        .btn-check:active {
+            transform: translateY(0);
+        }
+
+        .btn-show {
+            background: white;
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+            flex: 1;
+        }
+
+        .btn-show:hover {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            animation: slideDown 0.4s ease-out;
+            border-left: 4px solid;
+        }
+
+        .feedback.correct {
+            background: rgba(45, 106, 79, 0.1);
+            color: var(--correct);
+            border-color: var(--correct);
+        }
+
+        .feedback.incorrect {
+            background: rgba(193, 18, 31, 0.1);
+            color: var(--incorrect);
+            border-color: var(--incorrect);
+        }
+
+        .feedback.info {
+            background: rgba(247, 127, 0, 0.1);
+            color: var(--warning);
+            border-color: var(--warning);
+        }
+
+        .correct-answer {
+            margin-top: 10px;
+            padding: 15px;
+            background: rgba(79, 119, 45, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid var(--secondary);
+        }
+
+        .correct-answer strong {
+            color: var(--secondary);
+        }
+
+        .final-score {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .final-score h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 30px 0;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            box-shadow: 0 8px 25px rgba(26, 77, 46, 0.3);
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(26, 77, 46, 0.4);
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: rgba(79, 119, 45, 0.1);
+            color: var(--secondary);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .question-card {
+                padding: 25px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .score-display {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 Quiz Révision Médical</h1>
+            <p class="subtitle">Maîtrisez chaque information pour votre examen</p>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-header">
+                <span class="progress-text">Progression: <span id="current">0</span>/<span id="total">0</span></span>
+                <span class="score">Score: <span id="score">0</span>%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div id="quizContainer"></div>
+    </div>
+
+    <script>
+        const questions = [
+            // SYSTÈME ENDOCRINIEN
+            {
+                category: "Système Endocrinien",
+                question: "Qu'est-ce qu'une glande endocrine ?",
+                answer: "Un groupe de cellules spécialisées qui sécrètent des hormones directement dans le sang",
+                keywords: ["cellules", "spécialisées", "hormones", "sang"]
+            },
+            {
+                category: "Système Endocrinien",
+                question: "Citez 5 composants du système endocrinien.",
+                answer: "Hypothalamus, hypophyse, glande thyroïde, glandes parathyroïdes, glandes surrénales, pancréas, testicules, ovaires",
+                keywords: ["hypothalamus", "hypophyse", "thyroïde", "parathyroïdes", "surrénales", "pancréas", "testicules", "ovaires"]
+            },
+            {
+                category: "Système Endocrinien",
+                question: "Quel type de communication permet le système endocrinien ?",
+                answer: "Communications chimiques",
+                keywords: ["chimiques", "communication"]
+            },
+
+            // BPCO
+            {
+                category: "BPCO",
+                question: "Que signifie BPCO ?",
+                answer: "Broncho-pneumopathie chronique obstructive",
+                keywords: ["broncho", "pneumopathie", "chronique", "obstructive"]
+            },
+            {
+                category: "BPCO",
+                question: "Qu'est-ce que la BPCO ?",
+                answer: "Maladie respiratoire chronique due à une inflammation et une obstruction permanente et lentement progressive des bronches",
+                keywords: ["maladie", "respiratoire", "chronique", "inflammation", "obstruction", "bronches"]
+            },
+            {
+                category: "BPCO",
+                question: "Quelle est la principale cause de la BPCO ?",
+                answer: "Le tabagisme",
+                keywords: ["tabagisme"]
+            },
+            {
+                category: "BPCO",
+                question: "Vers quoi évolue la BPCO ?",
+                answer: "Devient invalidante avec insuffisance respiratoire chronique",
+                keywords: ["invalidante", "insuffisance", "respiratoire"]
+            },
+            {
+                category: "BPCO",
+                question: "Quels sont les 3 mécanismes physiopathologiques de la BPCO ?",
+                answer: "Parois bronchiques épaissies et encombrées (diminution de calibre), perte d'élasticité des bronchioles et alvéoles, destruction des alvéoles",
+                keywords: ["épaissies", "mucus", "élasticité", "destruction", "alvéoles"]
+            },
+
+            // HÉMORRAGIES DIGESTIVES
+            {
+                category: "Hémorragies Digestives",
+                question: "Comment se manifeste une hémorragie digestive haute ?",
+                answer: "Hématémèse (vomissement de sang)",
+                keywords: ["hématémèse", "vomissement", "sang"]
+            },
+            {
+                category: "Hémorragies Digestives",
+                question: "Que recherche-t-on en cas d'hémorragie digestive haute ?",
+                answer: "Un cancer ou un ulcère gastro-duodénal",
+                keywords: ["cancer", "ulcère", "gastro", "duodénal"]
+            },
+            {
+                category: "Hémorragies Digestives",
+                question: "Comment se manifestent les hémorragies digestives basses ?",
+                answer: "Méléna (selles noires) et rectorragies (sang rouge dans les selles)",
+                keywords: ["méléna", "rectorragies", "selles"]
+            },
+            {
+                category: "Hémorragies Digestives",
+                question: "Que recherche-t-on en cas d'hémorragie digestive basse ?",
+                answer: "Un cancer digestif, un ulcère digestif ou des hémorroïdes",
+                keywords: ["cancer", "ulcère", "hémorroïdes"]
+            },
+            {
+                category: "Hémorragies Digestives",
+                question: "Avec quoi faut-il différencier les hémorragies digestives chez la femme ?",
+                answer: "Métrorragies (pertes sanguines vaginales)",
+                keywords: ["métrorragies", "vaginales"]
+            },
+
+            // PHYSIOLOGIE APPAREIL URINAIRE
+            {
+                category: "Appareil Urinaire",
+                question: "Qu'est-ce qu'un néphron ?",
+                answer: "Petit filtre rénal qui produit l'urine",
+                keywords: ["filtre", "rénal", "urine"]
+            },
+            {
+                category: "Appareil Urinaire",
+                question: "Quelles sont les 2 étapes de production de l'urine au niveau du néphron ?",
+                answer: "Filtration du sang au niveau du glomérule et réabsorption/sécrétion au niveau des tubules",
+                keywords: ["filtration", "glomérule", "réabsorption", "sécrétion", "tubules"]
+            },
+            {
+                category: "Appareil Urinaire",
+                question: "Quelle est la fonction des néphrons concernant les toxines ?",
+                answer: "Élimination des toxines : les néphrons récoltent les toxines du sang et les éliminent par la production d'urine",
+                keywords: ["élimination", "toxines", "sang", "urine"]
+            },
+            {
+                category: "Appareil Urinaire",
+                question: "Par quel système les reins régulent-ils la pression artérielle ?",
+                answer: "Système rénine-angiotensine-aldostérone",
+                keywords: ["rénine", "angiotensine", "aldostérone"]
+            },
+            {
+                category: "Appareil Urinaire",
+                question: "Quelle hormone les reins synthétisent-ils pour les globules rouges ?",
+                answer: "Érythropoïétine",
+                keywords: ["érythropoïétine"]
+            },
+            {
+                category: "Appareil Urinaire",
+                question: "Quelle vitamine les reins synthétisent-ils et pour quoi ?",
+                answer: "Vitamine D qui permet l'absorption du calcium et du phosphate",
+                keywords: ["vitamine D", "calcium", "phosphate", "absorption"]
+            },
+
+            // PATHOLOGIE LITHIASIQUE
+            {
+                category: "Lithiase",
+                question: "Qu'est-ce qu'une lithiase ?",
+                answer: "Amas de cristaux (calcium, acide urique, etc.) qui forme une pierre",
+                keywords: ["amas", "cristaux", "calcium", "acide urique", "pierre"]
+            },
+            {
+                category: "Lithiase",
+                question: "Combien de nouveaux cas de lithiase par an ?",
+                answer: "21 000 nouveaux cas par an",
+                keywords: ["21000", "21 000"]
+            },
+            {
+                category: "Lithiase",
+                question: "Quel pourcentage de lithiases sont expulsées spontanément ?",
+                answer: "Plus de 60% des cas",
+                keywords: ["60", "expulsion", "spontanée"]
+            },
+
+            // AVC - SIGNES CLINIQUES
+            {
+                category: "AVC",
+                question: "Pourquoi les signes d'un AVC sont-ils controlatéraux ?",
+                answer: "Du fait de la décussation des fibres motrices",
+                keywords: ["décussation", "fibres motrices", "controlatéral"]
+            },
+            {
+                category: "AVC",
+                question: "Donnez un exemple de signes cliniques d'AVC avec leur localisation.",
+                answer: "Paralysie faciale droite avec hémiplégie de l'hémicorps gauche, OU troubles de l'élocution avec hémiplégie droite",
+                keywords: ["paralysie", "hémiplégie", "controlatéral", "élocution"]
+            },
+            {
+                category: "AVC",
+                question: "Quelle zone cérébrale commande l'élocution ?",
+                answer: "Zone cérébrale temporale gauche (aire de Broca)",
+                keywords: ["temporale", "gauche", "Broca"]
+            },
+
+            // MÉNINGES
+            {
+                category: "Méninges",
+                question: "Combien de membranes composent les méninges ?",
+                answer: "3 membranes",
+                keywords: ["3"]
+            },
+            {
+                category: "Méninges",
+                question: "Qu'est-ce que la dure-mère ?",
+                answer: "Membrane supérieure qui tapisse la boîte crânienne et le canal vertébral",
+                keywords: ["membrane", "supérieure", "crânienne", "vertébral"]
+            },
+            {
+                category: "Méninges",
+                question: "Qu'est-ce que l'arachnoïde ?",
+                answer: "Membrane intermédiaire qui forme avec la dure-mère un espace séreux virtuel appelé espace sous-dural",
+                keywords: ["intermédiaire", "espace", "sous-dural"]
+            },
+            {
+                category: "Méninges",
+                question: "Qu'est-ce que la pie-mère ?",
+                answer: "Membrane qui recouvre l'encéphale et la moelle spinale",
+                keywords: ["recouvre", "encéphale", "moelle", "spinale"]
+            },
+
+            // SYSTÈME NERVEUX PARASYMPATHIQUE
+            {
+                category: "Système Nerveux",
+                question: "Quel est le neuromédiateur du système nerveux parasympathique ?",
+                answer: "Acétylcholine",
+                keywords: ["acétylcholine"]
+            },
+            {
+                category: "Système Nerveux",
+                question: "Quelles sont les 2 voies végétatives parasympathiques ?",
+                answer: "Nerfs crâniens et nerfs sacraux de la moelle spinale",
+                keywords: ["crâniens", "sacraux", "moelle", "spinale"]
+            },
+            {
+                category: "Système Nerveux",
+                question: "Citez les 3 types de récepteurs muscariniques.",
+                answer: "Muscarinique 1 (M1), Muscarinique 2 (M2), Muscarinique 3 (M3)",
+                keywords: ["M1", "M2", "M3"]
+            },
+
+            // SYSTÈME NERVEUX SYMPATHIQUE
+            {
+                category: "Système Nerveux",
+                question: "Citez les 3 neuromédiateurs du système nerveux sympathique.",
+                answer: "Adrénaline, Noradrénaline, Dopamine",
+                keywords: ["adrénaline", "noradrénaline", "dopamine"]
+            },
+            {
+                category: "Système Nerveux",
+                question: "Citez les 5 types de récepteurs adrénergiques.",
+                answer: "Alpha-1, Alpha-2, Bêta-1, Bêta-2, Bêta-3",
+                keywords: ["alpha-1", "alpha-2", "beta-1", "beta-2", "beta-3"]
+            },
+            {
+                category: "Système Nerveux",
+                question: "Quelles sont les catécholamines adrénergiques ?",
+                answer: "Adrénaline et Noradrénaline",
+                keywords: ["adrénaline", "noradrénaline", "catécholamines"]
+            },
+
+            // AVC - TYPES
+            {
+                category: "AVC",
+                question: "Quel pourcentage représente l'AVC ischémique ?",
+                answer: "80% des cas",
+                keywords: ["80"]
+            },
+            {
+                category: "AVC",
+                question: "Quelle est l'origine de l'AVC ischémique ?",
+                answer: "Obstruction d'un vaisseau par un caillot formé au niveau du cœur ou d'une grosse artère montant au cerveau",
+                keywords: ["obstruction", "caillot", "vaisseau", "cœur", "artère"]
+            },
+            {
+                category: "AVC",
+                question: "Quel pourcentage représente l'hémorragie cérébrale ?",
+                answer: "15% des cas",
+                keywords: ["15"]
+            },
+            {
+                category: "AVC",
+                question: "Quelle est l'origine de l'hémorragie cérébrale ?",
+                answer: "Rupture d'un vaisseau sanguin dans le cerveau",
+                keywords: ["rupture", "vaisseau", "cerveau"]
+            },
+            {
+                category: "AVC",
+                question: "Quel pourcentage représente l'hémorragie méningée ?",
+                answer: "5% des cas",
+                keywords: ["5"]
+            },
+            {
+                category: "AVC",
+                question: "Quelle est l'origine de l'hémorragie méningée ?",
+                answer: "Rupture d'un vaisseau sanguin entre le cerveau et le crâne",
+                keywords: ["rupture", "vaisseau", "cerveau", "crâne"]
+            },
+
+            // MÉTHODE FAST
+            {
+                category: "AVC",
+                question: "Que signifie l'acronyme F.A.S.T. ?",
+                answer: "Face, Arms, Speech, Time (Visage, Bras, Parole, Temps)",
+                keywords: ["face", "arms", "speech", "time", "visage", "bras", "parole", "temps"]
+            },
+            {
+                category: "AVC",
+                question: "Que demande-t-on pour le 'F' de FAST ?",
+                answer: "Demander à la personne de sourire",
+                keywords: ["sourire", "visage"]
+            },
+            {
+                category: "AVC",
+                question: "Que demande-t-on pour le 'A' de FAST ?",
+                answer: "Demander à la personne de lever les deux bras",
+                keywords: ["lever", "bras"]
+            },
+            {
+                category: "AVC",
+                question: "Que demande-t-on pour le 'S' de FAST ?",
+                answer: "Demander à la personne de répéter une phrase simple",
+                keywords: ["répéter", "phrase", "parole"]
+            },
+            {
+                category: "AVC",
+                question: "Que signifie le 'T' de FAST ?",
+                answer: "Si l'un de ces signes est présent, appelez immédiatement le 15",
+                keywords: ["temps", "15", "appeler", "immédiatement"]
+            },
+
+            // RECONNAÎTRE L'AVC
+            {
+                category: "AVC",
+                question: "Citez 3 symptômes d'AVC.",
+                answer: "Faiblesse/engourdissement soudain de la face/bras/jambe, difficulté du langage, diminution/perte de vision, mal de tête sévère, perte d'équilibre",
+                keywords: ["faiblesse", "engourdissement", "langage", "vision", "tête", "équilibre"]
+            },
+            {
+                category: "AVC",
+                question: "Quel numéro appeler en cas de suspicion d'AVC ?",
+                answer: "Le SAMU (15)",
+                keywords: ["15", "SAMU"]
+            },
+            {
+                category: "AVC",
+                question: "En quelle position allonger un patient suspect d'AVC ?",
+                answer: "Position dorsale à plat strict ou position latérale de sécurité (côté paralysé vers le haut)",
+                keywords: ["dorsale", "plat", "latérale", "sécurité", "paralysé"]
+            },
+            {
+                category: "AVC",
+                question: "Pourquoi est-il important de noter l'heure des premiers signes d'AVC ?",
+                answer: "Il est important pour la prise en charge de savoir quand les premiers signes sont apparus",
+                keywords: ["heure", "prise en charge", "premiers signes"]
+            },
+
+            // DOULEURS THORACIQUES
+            {
+                category: "Douleurs Thoraciques",
+                question: "Quel est le siège de la douleur dans la péricardite ?",
+                answer: "Précordiale",
+                keywords: ["précordiale"]
+            },
+            {
+                category: "Douleurs Thoraciques",
+                question: "Quel est le type de douleur dans la coronaropathie ?",
+                answer: "Constriction, oppression, étau, pesanteur",
+                keywords: ["constriction", "oppression", "étau", "pesanteur"]
+            },
+            {
+                category: "Douleurs Thoraciques",
+                question: "Où irradie la douleur coronarienne ?",
+                answer: "Cou, mâchoire, épaule, bras gauches, dos",
+                keywords: ["cou", "mâchoire", "épaule", "bras", "dos"]
+            },
+            {
+                category: "Douleurs Thoraciques",
+                question: "Quel est le type de douleur dans la dissection aortique ?",
+                answer: "Déchirure",
+                keywords: ["déchirure"]
+            },
+            {
+                category: "Douleurs Thoraciques",
+                question: "Comment est l'irradiation dans la dissection aortique ?",
+                answer: "Transfixiante et descendante",
+                keywords: ["transfixiante", "descendante"]
+            },
+            {
+                category: "Douleurs Thoraciques",
+                question: "Qu'est-ce qui diminue la douleur de péricardite ?",
+                answer: "Position penchée en avant et traitement anti-inflammatoire",
+                keywords: ["penché", "avant", "anti-inflammatoire"]
+            },
+            {
+                category: "Douleurs Thoraciques",
+                question: "Qu'est-ce qui diminue la douleur coronarienne ?",
+                answer: "Arrêt de l'effort et traitement à la Trinitrine",
+                keywords: ["arrêt", "effort", "trinitrine"]
+            },
+
+            // PLEXUS
+            {
+                category: "Plexus",
+                question: "Quels nerfs forment le plexus cervical ?",
+                answer: "C1, C2, C3 et C4",
+                keywords: ["C1", "C2", "C3", "C4"]
+            },
+            {
+                category: "Plexus",
+                question: "Quels nerfs forment le plexus brachial ?",
+                answer: "C5, C6, C7, C8 et T1",
+                keywords: ["C5", "C6", "C7", "C8", "T1"]
+            },
+            {
+                category: "Plexus",
+                question: "Quels nerfs forment le plexus lombal ?",
+                answer: "L1, L2, L3 et L4",
+                keywords: ["L1", "L2", "L3", "L4"]
+            },
+            {
+                category: "Plexus",
+                question: "Quels nerfs forment le plexus sacral ?",
+                answer: "L4, L5, S1, S2 et S3",
+                keywords: ["L4", "L5", "S1", "S2", "S3"]
+            },
+
+            // LOBES DU CERVEAU
+            {
+                category: "Anatomie Cérébrale",
+                question: "Quelles sont les fonctions du lobe frontal ?",
+                answer: "Fonctions exécutives, mouvement volontaire, langage (aire de Broca)",
+                keywords: ["exécutives", "mouvement", "volontaire", "langage", "Broca"]
+            },
+            {
+                category: "Anatomie Cérébrale",
+                question: "Quelles sont les fonctions du lobe pariétal ?",
+                answer: "Sensations tactiles, proprioception, intégration sensorielle",
+                keywords: ["tactiles", "proprioception", "sensorielle"]
+            },
+            {
+                category: "Anatomie Cérébrale",
+                question: "Quelles sont les fonctions du lobe temporal ?",
+                answer: "Audition, mémoire, reconnaissance des visages et objets",
+                keywords: ["audition", "mémoire", "reconnaissance", "visages"]
+            },
+            {
+                category: "Anatomie Cérébrale",
+                question: "Quelles sont les fonctions du lobe occipital ?",
+                answer: "Vision, traitement des informations visuelles",
+                keywords: ["vision", "visuelles"]
+            },
+            {
+                category: "Anatomie Cérébrale",
+                question: "Quelles sont les fonctions du tronc cérébral ?",
+                answer: "Fonctions vitales : respiration, rythme cardiaque, conscience",
+                keywords: ["vitales", "respiration", "cardiaque", "conscience"]
+            },
+            {
+                category: "Anatomie Cérébrale",
+                question: "Quelles sont les fonctions du cervelet ?",
+                answer: "Équilibre, coordination des mouvements, posture",
+                keywords: ["équilibre", "coordination", "mouvements", "posture"]
+            },
+
+            // TISSU GLIAL
+            {
+                category: "Tissu Glial",
+                question: "À quoi participent les cellules gliales ?",
+                answer: "Contrôle de l'environnement chimique et électrique, fourniture des nutriments, élimination des déchets",
+                keywords: ["chimique", "électrique", "nutriments", "déchets"]
+            },
+            {
+                category: "Tissu Glial",
+                question: "Citez les 4 types de cellules gliales du système nerveux central.",
+                answer: "Cellule épendymaire, Oligodendrocyte, Astrocyte, Microglie",
+                keywords: ["épendymaire", "oligodendrocyte", "astrocyte", "microglie"]
+            },
+            {
+                category: "Tissu Glial",
+                question: "Citez les 2 types de cellules gliales du système nerveux périphérique.",
+                answer: "Cellule satellite gliale et Cellule de Schwann",
+                keywords: ["satellite", "Schwann"]
+            },
+
+            // DIABÈTE
+            {
+                category: "Diabète",
+                question: "Quels sont les autres noms du diabète de type 1 ?",
+                answer: "Diabète Insulino-Dépendant (DID), diabète maigre, diabète juvénile",
+                keywords: ["insulino-dépendant", "DID", "maigre", "juvénile"]
+            },
+            {
+                category: "Diabète",
+                question: "Quels sont les autres noms du diabète de type 2 ?",
+                answer: "Diabète Non Insulino-Dépendant (DNID), diabète sucré ou gras",
+                keywords: ["non insulino-dépendant", "DNID", "sucré", "gras"]
+            },
+            {
+                category: "Diabète",
+                question: "Quelle est la glycémie normale à jeun ?",
+                answer: "Entre 0,8 et 1,1 g/l (4,4 à 6,1 mmol/l)",
+                keywords: ["0.8", "1.1", "4.4", "6.1"]
+            },
+            {
+                category: "Diabète",
+                question: "Quelle est la glycémie normale 2h après le repas ?",
+                answer: "Inférieure à 1,4 g/l (7,7 mmol/l)",
+                keywords: ["1.4", "7.7"]
+            },
+            {
+                category: "Diabète",
+                question: "Quel est le seuil diagnostique de diabète à jeun ?",
+                answer: "Glycémie à jeun à 2 reprises supérieure à 1,26 g/l (7 mmol/l)",
+                keywords: ["1.26", "7", "2 reprises"]
+            },
+            {
+                category: "Diabète",
+                question: "Quel est le seuil diagnostique de diabète en glycémie aléatoire ?",
+                answer: "Supérieure à 2 g/l (11 mmol/l) avec signes cliniques d'hyperglycémie",
+                keywords: ["2", "11", "signes", "hyperglycémie"]
+            },
+            {
+                category: "Diabète",
+                question: "Comment convertir g/L en mmol/L ?",
+                answer: "g/L × 5,5 = mmol/L",
+                keywords: ["5.5", "multiplier"]
+            },
+            {
+                category: "Diabète",
+                question: "Comment convertir mmol/L en g/L ?",
+                answer: "mmol/L × 0,18 = g/L",
+                keywords: ["0.18", "multiplier"]
+            },
+            {
+                category: "Diabète",
+                question: "Comment convertir mg/dl en g/l ?",
+                answer: "mg/dl × 0,01 = g/l",
+                keywords: ["0.01", "multiplier"]
+            },
+
+            // FACTEURS DE RISQUE CARDIOVASCULAIRE
+            {
+                category: "Risque Cardiovasculaire",
+                question: "À partir de quel âge l'âge devient-il un facteur de risque cardiovasculaire pour une femme ?",
+                answer: "Supérieur à 55 ans",
+                keywords: ["55", "femme"]
+            },
+            {
+                category: "Risque Cardiovasculaire",
+                question: "À partir de quel âge l'âge devient-il un facteur de risque cardiovasculaire pour un homme ?",
+                answer: "Supérieur à 45 ans",
+                keywords: ["45", "homme"]
+            },
+            {
+                category: "Risque Cardiovasculaire",
+                question: "À partir de quel IMC parle-t-on de surpoids/obésité comme facteur de risque ?",
+                answer: "IMC supérieur à 25",
+                keywords: ["25", "IMC"]
+            },
+            {
+                category: "Risque Cardiovasculaire",
+                question: "Citez 5 facteurs de risque cardiovasculaire.",
+                answer: "Âge, HTA, dyslipidémie, diabète, surpoids/obésité, inactivité physique, ATCD d'infarctus, ATCD familiaux, tabac, cannabis, cocaïne",
+                keywords: ["âge", "HTA", "dyslipidémie", "diabète", "surpoids", "tabac"]
+            },
+            {
+                category: "Risque Cardiovasculaire",
+                question: "Quels sont les critères d'antécédents familiaux comme facteur de risque cardiovasculaire ?",
+                answer: "IDM ou mort subite avant 65 ans (mère/sœur) ou avant 55 ans (père/frère)",
+                keywords: ["65", "55", "mère", "sœur", "père", "frère", "IDM", "mort subite"]
+            },
+
+            // URGENCES PÉDIATRIQUES - PRIORITÉS
+            {
+                category: "Pédiatrie",
+                question: "Définissez une urgence P0 en pédiatrie.",
+                answer: "Ne respire plus, ACR, urgence vitale immédiate",
+                keywords: ["respire plus", "ACR", "vitale", "immédiate"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quels sont les critères P1 pour un nourrisson avec fièvre ?",
+                answer: "Nourrisson de moins de 3 mois avec fièvre, convulsion, purpura, trouble de la conscience",
+                keywords: ["3 mois", "fièvre", "convulsion", "purpura", "conscience"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quel est le délai d'intervention pour une priorité P1 ?",
+                answer: "Moins de 20 minutes",
+                keywords: ["20", "minutes"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quel est le délai d'intervention pour une priorité P2 ?",
+                answer: "Moins de 2 heures",
+                keywords: ["2", "heures"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Que signifie AMU en pédiatrie ?",
+                answer: "Urgence relative (nécessitant une surveillance)",
+                keywords: ["relative", "surveillance"]
+            },
+
+            // CONSTANTES PÉDIATRIQUES
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la fréquence respiratoire normale d'un nouveau-né ?",
+                answer: "40-50 respirations par minute",
+                keywords: ["40", "50"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la fréquence respiratoire normale d'un nourrisson ?",
+                answer: "20-40 respirations par minute",
+                keywords: ["20", "40"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la fréquence respiratoire normale d'un enfant ?",
+                answer: "15-25 respirations par minute",
+                keywords: ["15", "25"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la fréquence cardiaque normale d'un nouveau-né ?",
+                answer: "140 battements par minute",
+                keywords: ["140"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la fréquence cardiaque normale d'un nourrisson ?",
+                answer: "110-130 battements par minute",
+                keywords: ["110", "130"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la fréquence cardiaque normale d'un enfant ?",
+                answer: "100 battements par minute",
+                keywords: ["100"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la fréquence cardiaque normale d'un adolescent ?",
+                answer: "70-90 battements par minute",
+                keywords: ["70", "90"]
+            },
+
+            // DÉTRESSE RESPIRATOIRE
+            {
+                category: "Pédiatrie",
+                question: "Que signifie le moyen mnémotechnique B-B-T-E-G ?",
+                answer: "Battement des ailes du nez, Balancement thoraco-abdominal, Tirage, Entonnoir xiphoïdien, Geignement expiratoire",
+                keywords: ["battement", "balancement", "tirage", "entonnoir", "geignement"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Qu'est-ce que le battement des ailes du nez ?",
+                answer: "Signe de détresse respiratoire - élargissement des narines à l'inspiration",
+                keywords: ["narines", "détresse", "respiratoire"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Qu'est-ce que le balancement thoraco-abdominal ?",
+                answer: "Signe de détresse respiratoire - mouvements non synchrones du thorax et de l'abdomen",
+                keywords: ["thorax", "abdomen", "détresse"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Qu'est-ce que le tirage ?",
+                answer: "Signe de détresse respiratoire - rétraction intercostale, sus ou sous-sternale",
+                keywords: ["rétraction", "intercostal", "sternal"]
+            },
+
+            // CONVULSION
+            {
+                category: "Pédiatrie",
+                question: "Qu'est-ce qu'une convulsion ?",
+                answer: "Contractions musculaires involontaires et subites occasionnant des mouvements, avec perte de conscience, chute, hypertonie, secousses musculaires répétitives",
+                keywords: ["contractions", "involontaires", "conscience", "hypertonie", "secousses"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est l'origine des convulsions ?",
+                answer: "D'origine cérébrale, les convulsions hyperthermiques du nourrisson sont fréquentes",
+                keywords: ["cérébrale", "hyperthermiques", "nourrisson"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Que suit toujours la phase convulsive ?",
+                answer: "Une phase d'inconscience",
+                keywords: ["inconscience", "phase"]
+            },
+
+            // DÉFINITION DE L'ENFANT
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la définition d'un nouveau-né ?",
+                answer: "Moins de 28 jours",
+                keywords: ["28", "jours"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la définition d'un nourrisson ?",
+                answer: "1 mois à 2 ans (tout ce qui porte une couche)",
+                keywords: ["1 mois", "2 ans", "couche"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la définition d'un enfant ?",
+                answer: "2 à 11 ans",
+                keywords: ["2", "11", "ans"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la définition d'un adolescent ?",
+                answer: "12 à 17 ans",
+                keywords: ["12", "17", "ans"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Pourquoi dit-on qu'un enfant n'est pas un adulte miniature ?",
+                answer: "C'est un être en développement avec des modifications anatomiques et physiologiques liées à la croissance",
+                keywords: ["développement", "modifications", "anatomiques", "physiologiques", "croissance"]
+            },
+
+            // VOLUME SANGUIN
+            {
+                category: "Pédiatrie",
+                question: "Quel est le volume sanguin d'un nourrisson ?",
+                answer: "100 ml/kg",
+                keywords: ["100", "ml/kg"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quel est le volume sanguin d'un enfant de 30 kg (8 ans) ?",
+                answer: "Environ 2L de sang",
+                keywords: ["2", "litres"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quel est le volume sanguin d'un adulte ?",
+                answer: "Environ 5L de sang",
+                keywords: ["5", "litres"]
+            },
+
+            // SPÉCIFICITÉS RESPIRATOIRES
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la PaO2 normale à 1 an ?",
+                answer: "60 mmHg",
+                keywords: ["60"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la PaO2 normale à 2 ans ?",
+                answer: "70 mmHg",
+                keywords: ["70"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la PaO2 normale à 7 ans ?",
+                answer: "80 mmHg",
+                keywords: ["80"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quelle est la PaO2 normale à 20 ans ?",
+                answer: "Supérieure à 89 mmHg",
+                keywords: ["89"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quand survient l'anémie physiologique chez l'enfant ?",
+                answer: "Au deuxième mois de vie",
+                keywords: ["deuxième", "mois"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Pourquoi l'enfant a-t-il peu de réserve en cas de détresse respiratoire ?",
+                answer: "Consommation en O2 supérieure à l'adulte mais contenu artériel en O2 moindre",
+                keywords: ["consommation", "supérieure", "contenu", "moindre"]
+            },
+
+            // SCORE DE SILVERMAN
+            {
+                category: "Pédiatrie",
+                question: "Que signifie un score de Silverman de 0 ?",
+                answer: "Pas de détresse respiratoire",
+                keywords: ["0", "pas", "détresse"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Que signifie un score de Silverman de 1 à 3 ?",
+                answer: "Détresse respiratoire légère",
+                keywords: ["1", "3", "légère"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Que signifie un score de Silverman de 4 à 6 ?",
+                answer: "Détresse respiratoire modérée",
+                keywords: ["4", "6", "modérée"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Que signifie un score de Silverman de 7 à 10 ?",
+                answer: "Détresse respiratoire sévère",
+                keywords: ["7", "10", "sévère"]
+            },
+            {
+                category: "Pédiatrie",
+                question: "Quels sont les 5 paramètres évalués par le score de Silverman ?",
+                answer: "Mouvements de la poitrine, rétraction intercostale, rétraction du xiphoïde, dilatation nasale, râle expiratoire",
+                keywords: ["poitrine", "intercostale", "xiphoïde", "dilatation", "râle"]
+            },
+
+            // PHARMACOLOGIE
+            {
+                category: "Pharmacologie",
+                question: "Donnez 2 exemples de formes galéniques per os.",
+                answer: "Comprimé, gélule, pastille",
+                keywords: ["comprimé", "gélule", "pastille"]
+            },
+            {
+                category: "Pharmacologie",
+                question: "Donnez 2 exemples de formes galéniques liquides.",
+                answer: "Huiles essentielles, sirops, potions",
+                keywords: ["huiles", "sirops", "potions"]
+            },
+            {
+                category: "Pharmacologie",
+                question: "Qu'est-ce qu'une forme galénique à usage parentéral ?",
+                answer: "Préparation injectable, poudre pour préparation injectable, préparation injectable pour perfusion",
+                keywords: ["injectable", "perfusion", "parentéral"]
+            },
+            {
+                category: "Pharmacologie",
+                question: "Citez 2 formes galéniques destinées à l'application cutanée.",
+                answer: "Pommade, gel, crème dermique",
+                keywords: ["pommade", "gel", "crème"]
+            },
+            {
+                category: "Pharmacologie",
+                question: "Citez 3 voies d'administration transmuqueuse.",
+                answer: "Voie rectale, voie nasale, voie perlinguale",
+                keywords: ["rectale", "nasale", "perlinguale"]
+            },
+
+            // RAPPELS P0
+            {
+                category: "Urgences",
+                question: "Citez 5 situations classées P0.",
+                answer: "ACR, accident haute cinétique (défenestré, éjecté), AVP 2R/piéton inerte, écrasement permanent, pendaison récente, détresse vitale arme à feu/blanche, section complète, accident machine agricole, accident électrique HT/foudre, noyade récente, accouchement en cours",
+                keywords: ["ACR", "haute cinétique", "écrasement", "pendaison", "noyade", "accouchement"]
+            },
+            {
+                category: "Urgences",
+                question: "Qu'est-ce qu'un accident haute cinétique ?",
+                answer: "Défenestré, éjecté",
+                keywords: ["défenestré", "éjecté"]
+            },
+            {
+                category: "Urgences",
+                question: "Qu'est-ce qui définit une section classée P0 ?",
+                answer: "Section complète au-dessus du métacarpe ou du métatarse",
+                keywords: ["complète", "métacarpe", "métatarse"]
+            },
+
+            // VSAV RÉFLEXE
+            {
+                category: "Urgences",
+                question: "Que signifie REFL-RESP ?",
+                answer: "Détresse respiratoire",
+                keywords: ["détresse", "respiratoire"]
+            },
+            {
+                category: "Urgences",
+                question: "Que signifie REFL-CONCS ?",
+                answer: "Altération de la conscience",
+                keywords: ["altération", "conscience"]
+            },
+            {
+                category: "Urgences",
+                question: "Que signifie REFL-HEMO ?",
+                answer: "Hémorragie grave extériorisée ou externe",
+                keywords: ["hémorragie", "grave", "extériorisée", "externe"]
+            },
+            {
+                category: "Urgences",
+                question: "Que signifie REFL-TS ?",
+                answer: "Tentative de suicide avec risque vital imminent",
+                keywords: ["tentative", "suicide", "risque", "vital"]
+            },
+            {
+                category: "Urgences",
+                question: "Que signifie REFL-ACC ?",
+                answer: "Accouchement imminent ou en cours",
+                keywords: ["accouchement", "imminent", "cours"]
+            },
+
+            // RUD - RISQUE URGENCE DANGEROSITÉ
+            {
+                category: "Suicide",
+                question: "Que signifie RUD ?",
+                answer: "Risque, Urgence, Dangerosité",
+                keywords: ["risque", "urgence", "dangerosité"]
+            },
+            {
+                category: "Suicide",
+                question: "Qu'évalue le RUD ?",
+                answer: "Le degré de perturbation de la personne pour déterminer l'imminence et la dangerosité du geste suicidaire",
+                keywords: ["perturbation", "imminence", "dangerosité", "geste", "suicidaire"]
+            },
+            {
+                category: "Suicide",
+                question: "Qu'est-ce que le Risque dans le RUD ?",
+                answer: "Niveau général, contexte de vulnérabilité sous-jacente, facteurs de risque suicidaires",
+                keywords: ["niveau", "vulnérabilité", "facteurs"]
+            },
+            {
+                category: "Suicide",
+                question: "Qu'est-ce que l'Urgence dans le RUD ?",
+                answer: "Estimation de la probabilité et l'imminence d'un passage à l'acte, évaluation du degré de progression dans la crise suicidaire",
+                keywords: ["probabilité", "imminence", "passage", "acte", "progression"]
+            },
+            {
+                category: "Suicide",
+                question: "Comment évaluer directement les intentions suicidaires ?",
+                answer: "Est-ce que vous souffrez au point de vouloir vous tuer ? Est-ce que vous avez pensé à la manière dont vous pourriez vous suicider ?",
+                keywords: ["souffrez", "tuer", "manière", "suicider"]
+            },
+
+            // ÉCHELLE DE DANGEROSITÉ
+            {
+                category: "Suicide",
+                question: "Que représente le niveau 1 de l'échelle de dangerosité ?",
+                answer: "Flash suicidaires",
+                keywords: ["flash", "suicidaires"]
+            },
+            {
+                category: "Suicide",
+                question: "Que représente le niveau 2 de l'échelle de dangerosité ?",
+                answer: "Pensées suicidaires",
+                keywords: ["pensées", "suicidaires"]
+            },
+            {
+                category: "Suicide",
+                question: "Que représente le niveau 3 de l'échelle de dangerosité ?",
+                answer: "Planification suicidaire en cours",
+                keywords: ["planification", "cours"]
+            },
+            {
+                category: "Suicide",
+                question: "Que représente le niveau 4 de l'échelle de dangerosité ?",
+                answer: "Planification complète dans les 48H",
+                keywords: ["planification", "complète", "48"]
+            },
+            {
+                category: "Suicide",
+                question: "Que représente le niveau 5 de l'échelle de dangerosité ?",
+                answer: "Tentative de suicide ou décès",
+                keywords: ["tentative", "décès"]
+            },
+
+            // URGENCE FAIBLE/MOYENNE/ÉLEVÉE
+            {
+                category: "Suicide",
+                question: "Définissez une urgence suicidaire faible.",
+                answer: "Pense au suicide mais pas de scénario précis, pense encore à des moyens pour faire face, désire parler, souffrance psychologique mais pas anormalement troublée",
+                keywords: ["pense", "pas", "scénario", "moyens", "parler"]
+            },
+            {
+                category: "Suicide",
+                question: "Définissez une urgence suicidaire moyenne.",
+                answer: "Envisage le suicide avec intention claire, scénario envisagé mais exécution reportée, ne voit que le suicide comme moyen d'arrêter de souffrir, équilibre émotionnel fragile",
+                keywords: ["envisage", "intention", "reportée", "fragile"]
+            },
+            {
+                category: "Suicide",
+                question: "Définissez une urgence suicidaire élevée.",
+                answer: "Décidé avec planification claire, passage à l'acte prévu dans les prochains jours, rationalise sa décision ou très émotif, souffrance omniprésente, très isolé",
+                keywords: ["décidé", "planification", "prochains", "jours", "isolé"]
+            },
+
+            // DANGEROSITÉ
+            {
+                category: "Suicide",
+                question: "Qu'est-ce que la dangerosité dans le RUD ?",
+                answer: "Capacité létale du moyen retenu et accessibilité du moyen retenu",
+                keywords: ["capacité", "létale", "moyen", "accessibilité"]
+            },
+            {
+                category: "Suicide",
+                question: "Quel est le moyen le plus létal ?",
+                answer: "Armes à feu",
+                keywords: ["armes", "feu"]
+            },
+            {
+                category: "Suicide",
+                question: "Quand la dangerosité est-elle élevée ?",
+                answer: "Si le moyen est facile et immédiat alors la dangerosité est élevée",
+                keywords: ["facile", "immédiat", "élevée"]
+            },
+
+            // POINTS ESSENTIELS APPELANT SUICIDAIRE
+            {
+                category: "Suicide",
+                question: "Citez 5 points essentiels face à un appelant suicidaire.",
+                answer: "Établir lien de confiance, se présenter, attitude empathique/naturelle/discrète, respect/neutralité/compréhension, éviter moralisation et jugements, écouter la souffrance, suivre son rythme, questions ouvertes, pas de longs silences",
+                keywords: ["confiance", "empathique", "respect", "écouter", "questions", "ouvertes"]
+            },
+            {
+                category: "Suicide",
+                question: "Que faut-il formuler face à un appelant suicidaire ?",
+                answer: "Formuler la crise et identifier le facteur précipitant",
+                keywords: ["formuler", "crise", "facteur", "précipitant"]
+            },
+            {
+                category: "Suicide",
+                question: "Quelle entente faut-il chercher avec la personne suicidaire ?",
+                answer: "Repousser l'échéance d'un passage à l'acte",
+                keywords: ["repousser", "échéance", "passage", "acte"]
+            },
+
+            // SYNTHÈSE RUD
+            {
+                category: "Suicide",
+                question: "Récapitulez les 3 éléments du RUD.",
+                answer: "1-Risque (niveau général, vulnérabilité), 2-Urgence (imminence du PAL), 3-Dangerosité (capacité létale et accessibilité du moyen)",
+                keywords: ["risque", "urgence", "dangerosité", "vulnérabilité", "imminence", "létale"]
+            },
+            {
+                category: "Suicide",
+                question: "Sur combien de niveaux s'établit l'évaluation RUD ?",
+                answer: "3 niveaux : faible, moyen et élevé",
+                keywords: ["3", "faible", "moyen", "élevé"]
+            },
+            {
+                category: "Suicide",
+                question: "Quels critères suffisent pour une première évaluation téléphonique ?",
+                answer: "Les critères U (Urgence) et D (Dangerosité)",
+                keywords: ["urgence", "dangerosité", "téléphone"]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answeredQuestions = [];
+
+        // Fonction pour mélanger un tableau (algorithme de Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initQuiz() {
+            // Mélanger les questions de manière aléatoire
+            shuffleArray(questions);
+            document.getElementById('total').textContent = questions.length;
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const container = document.getElementById('quizContainer');
+            
+            if (currentQuestion >= questions.length) {
+                showFinalScore();
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="question-card">
+                    <span class="category-badge">${q.category}</span>
+                    <div class="question-number">Question ${currentQuestion + 1}/${questions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <textarea class="answer-input" id="userAnswer" placeholder="Écrivez votre réponse ici..." rows="4"></textarea>
+                    <div class="btn-group">
+                        <button class="btn-check" onclick="checkAnswer()">✓ Vérifier ma réponse</button>
+                        <button class="btn-show" onclick="showAnswer()">👁 Voir la réponse</button>
+                    </div>
+                    <div id="feedback"></div>
+                </div>
+            `;
+
+            document.getElementById('current').textContent = currentQuestion + 1;
+            updateProgress();
+        }
+
+        function normalizeText(text) {
+            return text.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^\w\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Fonction de similarité approximative (Distance de Levenshtein simplifiée)
+        function isSimilar(word1, word2, threshold = 0.7) {
+            const w1 = normalizeText(word1);
+            const w2 = normalizeText(word2);
+            
+            // Si les mots sont identiques après normalisation
+            if (w1 === w2) return true;
+            
+            // Si un mot contient l'autre
+            if (w1.includes(w2) || w2.includes(w1)) return true;
+            
+            // Calcul de similarité basique
+            const longer = w1.length > w2.length ? w1 : w2;
+            const shorter = w1.length > w2.length ? w2 : w1;
+            
+            if (longer.length === 0) return true;
+            
+            // Compter les caractères communs
+            let matches = 0;
+            for (let char of shorter) {
+                if (longer.includes(char)) matches++;
+            }
+            
+            const similarity = matches / longer.length;
+            return similarity >= threshold;
+        }
+
+        // Vérifier si un mot-clé ou son synonyme est présent
+        function checkKeywordPresence(answer, keyword) {
+            const normalizedAnswer = normalizeText(answer);
+            const normalizedKeyword = normalizeText(keyword);
+            
+            // Recherche exacte après normalisation
+            if (normalizedAnswer.includes(normalizedKeyword)) return true;
+            
+            // Recherche de mots similaires dans la réponse
+            const answerWords = normalizedAnswer.split(' ');
+            for (let word of answerWords) {
+                if (isSimilar(word, normalizedKeyword, 0.75)) return true;
+            }
+            
+            // Synonymes et variations acceptées
+            const synonyms = {
+                'cellules': ['cellule'],
+                'hormones': ['hormone'],
+                'sang': ['sanguin', 'sanguine'],
+                'bronches': ['bronche', 'bronchique'],
+                'inflammation': ['inflammatoire', 'enflamme'],
+                'obstruction': ['obstrue', 'bouche'],
+                'respiratoire': ['respiration', 'respire'],
+                'chronique': ['permanente', 'durable'],
+                'hematemese': ['vomissement sang', 'vomir sang', 'vomit sang'],
+                'melena': ['selles noires', 'selle noire'],
+                'rectorragies': ['sang selles', 'sang rouge selles'],
+                'nephron': ['nephrons', 'filtre renal', 'unite renale'],
+                'filtration': ['filtre', 'filtrer'],
+                'glomerule': ['glomérule', 'glomérulaire'],
+                'tubules': ['tubule', 'tubulaire'],
+                'toxines': ['toxine', 'dechet', 'dechets'],
+                'lithiase': ['pierre', 'calcul', 'calculs'],
+                'cristaux': ['cristal'],
+                'decussation': ['croisement', 'entrecroisement'],
+                'controlateral': ['cote oppose', 'oppose', 'autre cote'],
+                'hemiplegie': ['paralysie', 'paralyse'],
+                'dure mere': ['duremere', 'dure-mere'],
+                'arachnoide': ['arachnoïde'],
+                'pie mere': ['piemere', 'pie-mere'],
+                'acetylcholine': ['acétylcholine'],
+                'adrenaline': ['adrénaline', 'epinephrine'],
+                'noradrenaline': ['noradrénaline', 'norepinephrine'],
+                'sympathique': ['orthosympathique'],
+                'parasympathique': ['vagal'],
+                'ischemique': ['ischémique', 'ischemie'],
+                'caillot': ['thrombus', 'embole'],
+                'hemorragie': ['hémorragie', 'saignement'],
+                'rupture': ['rupture'],
+                'diabete': ['diabète'],
+                'glycemie': ['glycémie', 'glucose sanguin', 'sucre sang'],
+                'hyperglycemie': ['hyperglycémie', 'trop sucre'],
+                'hypoglycemie': ['hypoglycémie', 'pas assez sucre'],
+                'insuline': ['insulino'],
+                'nourrisson': ['bebe', 'bébé'],
+                'nouveau ne': ['nouveau-ne', 'nouveaune'],
+                'convulsion': ['crise', 'spasme'],
+                'detresse respiratoire': ['difficulte respirer', 'gene respiratoire'],
+                'tirage': ['retraction'],
+                'cyanose': ['bleute', 'bleu'],
+                'tachycardie': ['coeur rapide', 'rythme rapide'],
+                'bradycardie': ['coeur lent', 'rythme lent'],
+                'dyspnee': ['dyspnée', 'essoufflement', 'difficulte respirer'],
+                'apnee': ['apnée', 'arret respiration'],
+                'suicide': ['suicidaire'],
+                'passage acte': ['passage a l acte', 'pal', 'acte suicidaire']
+            };
+            
+            // Vérifier les synonymes
+            for (let [key, values] of Object.entries(synonyms)) {
+                if (normalizedKeyword.includes(key)) {
+                    for (let synonym of values) {
+                        if (normalizedAnswer.includes(normalizeText(synonym))) return true;
+                    }
+                }
+            }
+            
+            return false;
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('userAnswer').value;
+            const q = questions[currentQuestion];
+            const feedback = document.getElementById('feedback');
+            
+            if (!userAnswer.trim()) {
+                feedback.innerHTML = `<div class="feedback info">⚠️ Veuillez écrire une réponse avant de vérifier.</div>`;
+                return;
+            }
+
+            const normalizedAnswer = normalizeText(userAnswer);
+            
+            let matchCount = 0;
+            const foundKeywords = [];
+            const missingKeywords = [];
+            
+            // Vérification flexible pour chaque mot-clé
+            q.keywords.forEach(keyword => {
+                if (checkKeywordPresence(userAnswer, keyword)) {
+                    matchCount++;
+                    foundKeywords.push(keyword);
+                } else {
+                    missingKeywords.push(keyword);
+                }
+            });
+
+            const percentMatch = (matchCount / q.keywords.length) * 100;
+            
+            let isCorrect = false;
+            let message = '';
+            
+            if (percentMatch >= 50) {  // Seuil abaissé à 50% pour accepter plus de reformulations
+                isCorrect = true;
+                score++;
+                message = `<div class="feedback correct">
+                    ✓ Excellent ! Vous avez bien compris (${matchCount}/${q.keywords.length} éléments clés présents).
+                    <div class="correct-answer"><strong>Réponse complète :</strong> ${q.answer}</div>
+                </div>`;
+            } else if (percentMatch >= 25) {
+                message = `<div class="feedback incorrect">
+                    ⚠️ Réponse partiellement correcte (${matchCount}/${q.keywords.length} éléments clés). Il manque : ${missingKeywords.slice(0, 3).join(', ')}...
+                    <div class="correct-answer"><strong>Réponse complète :</strong> ${q.answer}</div>
+                </div>`;
+            } else {
+                message = `<div class="feedback incorrect">
+                    ✗ Réponse incomplète (${matchCount}/${q.keywords.length} éléments clés trouvés).
+                    <div class="correct-answer"><strong>Réponse attendue :</strong> ${q.answer}</div>
+                </div>`;
+            }
+
+            feedback.innerHTML = message + `
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn-check" onclick="nextQuestion()" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                        ➜ Question suivante
+                    </button>
+                </div>
+            `;
+            
+            answeredQuestions.push({
+                question: q.question,
+                userAnswer: userAnswer,
+                correctAnswer: q.answer,
+                isCorrect: isCorrect
+            });
+
+            // Désactiver les boutons de vérification après avoir répondu
+            document.querySelectorAll('.btn-check, .btn-show').forEach(btn => {
+                if (btn.textContent.includes('Vérifier') || btn.textContent.includes('Voir')) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.5';
+                    btn.style.cursor = 'not-allowed';
+                }
+            });
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            displayQuestion();
+        }
+
+        function showAnswer() {
+            const q = questions[currentQuestion];
+            const feedback = document.getElementById('feedback');
+            
+            feedback.innerHTML = `<div class="feedback info">
+                ℹ️ Voici la réponse complète :
+                <div class="correct-answer"><strong>${q.answer}</strong></div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn-check" onclick="nextQuestion()" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                        ➜ Question suivante
+                    </button>
+                </div>
+            </div>`;
+
+            // Désactiver les boutons de vérification après avoir vu la réponse
+            document.querySelectorAll('.btn-check, .btn-show').forEach(btn => {
+                if (btn.textContent.includes('Vérifier') || btn.textContent.includes('Voir')) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.5';
+                    btn.style.cursor = 'not-allowed';
+                }
+            });
+        }
+
+        function updateProgress() {
+            const percentage = (currentQuestion / questions.length) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            
+            const currentScore = questions.length > 0 ? Math.round((score / currentQuestion) * 100) : 0;
+            document.getElementById('score').textContent = isNaN(currentScore) ? 0 : currentScore;
+        }
+
+        function showFinalScore() {
+            const container = document.getElementById('quizContainer');
+            const finalPercentage = Math.round((score / questions.length) * 100);
+            
+            let message = '';
+            if (finalPercentage >= 80) {
+                message = '🌟 Excellent ! Vous maîtrisez très bien le sujet !';
+            } else if (finalPercentage >= 60) {
+                message = '👍 Bon travail ! Continuez à réviser.';
+            } else if (finalPercentage >= 40) {
+                message = '📚 Pas mal, mais il faut encore réviser.';
+            } else {
+                message = '💪 Courage ! Relisez bien votre cours.';
+            }
+
+            container.innerHTML = `
+                <div class="final-score">
+                    <h2>Quiz Terminé !</h2>
+                    <div class="score-display">${score}/${questions.length}</div>
+                    <p style="font-size: 1.3rem; color: var(--secondary); margin: 20px 0;">${finalPercentage}% de réussite</p>
+                    <p style="font-size: 1.1rem; color: var(--dark); margin-bottom: 30px;">${message}</p>
+                    <button class="btn-restart" onclick="location.reload()">🔄 Recommencer le quiz</button>
+                </div>
+            `;
+        }
+
+        // Initialiser le quiz au chargement
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
